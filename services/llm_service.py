@@ -47,6 +47,7 @@ def extract_keywords_simple(text):
 def analyze_question(user_question):
     api_key = os.getenv('OPENAI_API_KEY')
     base_url = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+    model = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
     
     if not api_key:
         return {
@@ -76,8 +77,9 @@ def analyze_question(user_question):
 }}
 """
 
+        print(f"调用大模型API: base_url={base_url}, model={model}")
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model=model,
             messages=[
                 {"role": "system", "content": "你是一个专业的教育顾问。"},
                 {"role": "user", "content": prompt}
@@ -86,11 +88,13 @@ def analyze_question(user_question):
         )
         
         result = response.choices[0].message.content
+        print(f"大模型API返回结果: {result}")
         
         try:
             parsed = json.loads(result)
             return parsed
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            print(f"JSON解析错误: {e}, 原始内容: {result}")
             return {
                 'keywords': extract_keywords_simple(user_question),
                 'explanation': '大模型分析完成，正在为您推荐相关书籍。',
@@ -98,9 +102,100 @@ def analyze_question(user_question):
             }
             
     except Exception as e:
-        print(f"LLM服务错误: {e}")
+        print(f"LLM服务错误: {type(e).__name__}: {e}")
+        import traceback
+        traceback.print_exc()
         return {
             'keywords': extract_keywords_simple(user_question),
-            'explanation': '大模型服务暂时不可用，使用简单关键词提取。',
+            'explanation': f'大模型服务暂时不可用，使用简单关键词提取。错误: {str(e)}',
             'book_types': ['相关教程', '入门指南']
         }
+
+def analyze_books_with_reasons(user_question, books):
+    api_key = os.getenv('OPENAI_API_KEY')
+    base_url = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+    model = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
+    
+    if not api_key or not books:
+        for book in books:
+            book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
+            book['importance_score'] = 5
+        return books
+    
+    try:
+        from openai import OpenAI
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        
+        books_info = "\n".join([f"书名: {book['name']}, 店铺: {book['shop']}" for book in books])
+        
+        prompt = f"""请分析以下用户的问题和京东书籍列表，为每本书生成推荐理由和重要性评分。
+
+用户问题：{user_question}
+
+书籍列表：
+{books_info}
+
+请以JSON格式返回结果，格式如下：
+{{
+    "books": [
+        {{
+            "book_index": 0,
+            "recommendation_reason": "推荐里有哦：这本书...（详细说明为什么这本书能解决用户的问题，至少20字）",
+            "importance_score": 8
+        }},
+        ...
+    ]
+}}
+
+要求：
+1. recommendation_reason必须以"推荐里有哦："开头
+2. recommendation_reason要详细分析这本书为什么能够解决用户的问题
+3. importance_score是1-10的整数，表示这本书对解决用户问题的重要程度
+4. 请根据书籍内容与用户问题的相关性，给出合理的评分和理由
+5. 只返回JSON格式，不要有其他文字"""
+
+        print(f"调用书籍分析API: base_url={base_url}, model={model}")
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": "你是一个专业的教育顾问和书籍推荐专家。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7
+        )
+        
+        result = response.choices[0].message.content
+        print(f"书籍分析API返回结果: {result}")
+        
+        try:
+            parsed = json.loads(result)
+            if 'books' in parsed:
+                for analysis in parsed['books']:
+                    idx = analysis.get('book_index', -1)
+                    if 0 <= idx < len(books):
+                        books[idx]['recommendation_reason'] = analysis.get('recommendation_reason', '推荐里有哦：这本书可能对您有帮助。')
+                        books[idx]['importance_score'] = analysis.get('importance_score', 5)
+            
+            for book in books:
+                if 'recommendation_reason' not in book:
+                    book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
+                if 'importance_score' not in book:
+                    book['importance_score'] = 5
+            
+            return books
+            
+        except json.JSONDecodeError as e:
+            print(f"书籍分析JSON解析错误: {e}, 原始内容: {result}")
+            for book in books:
+                book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
+                book['importance_score'] = 5
+            return books
+            
+    except Exception as e:
+        print(f"LLM书籍分析错误: {type(e).__name__}: {e}")
+        import traceback
+        traceback.print_exc()
+        for book in books:
+            book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
+            book['importance_score'] = 5
+        return books
