@@ -1,6 +1,6 @@
 # 用户性格与生活习惯分析系统
 
-> 基于浏览器浏览记录和大模型的智能用户行为分析工具，支持多种输出形式
+> 基于浏览器浏览记录和大模型的智能用户行为分析工具
 
 ## 📋 项目简介
 
@@ -12,7 +12,7 @@
 2. **多维度统计分析** - 访问频率、时间分布、网站分类、关键词提取等
 3. **大模型智能分析** - 基于LLM的深度性格分析、生活习惯评估、兴趣领域识别
 
-***
+---
 
 ## 🏗️ 项目结构
 
@@ -38,7 +38,7 @@ preference/
     └── helpers.py         # 辅助函数
 ```
 
-***
+---
 
 ## 🚀 快速开始
 
@@ -55,7 +55,7 @@ preference/
 cd d:\pythonproject\preference
 ```
 
-1. **创建虚拟环境（推荐）**
+2. **创建虚拟环境（推荐）**
 
 ```bash
 # Windows
@@ -67,7 +67,7 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-1. **安装依赖**
+3. **安装依赖**
 
 ```bash
 pip install -r requirements.txt
@@ -82,7 +82,6 @@ python main.py
 ```
 
 这将：
-
 - 自动检测可用的浏览器
 - 获取最近30天的浏览记录
 - 进行统计分析
@@ -116,7 +115,6 @@ python main.py --list-providers
 ```
 
 输出示例：
-
 ```
 支持的API提供商:
   - openai: OpenAI (OpenAI官方API，支持GPT系列模型)
@@ -239,7 +237,7 @@ python main.py \
     --verbose
 ```
 
-***
+---
 
 ## 📊 功能详解
 
@@ -247,11 +245,11 @@ python main.py \
 
 #### 支持的浏览器
 
-| 浏览器     | Windows | macOS | Linux |
-| ------- | ------- | ----- | ----- |
-| Chrome  | ✅       | ✅     | ✅     |
-| Edge    | ✅       | ✅     | ✅     |
-| Firefox | ✅       | ✅     | ✅     |
+| 浏览器 | Windows | macOS | Linux |
+|--------|---------|-------|-------|
+| Chrome | ✅ | ✅ | ✅ |
+| Edge | ✅ | ✅ | ✅ |
+| Firefox | ✅ | ✅ | ✅ |
 
 #### 数据提取的信息
 
@@ -265,7 +263,6 @@ python main.py \
 #### 工作原理
 
 由于浏览器运行时会锁定历史记录数据库，程序会：
-
 1. 自动定位浏览器历史记录文件位置
 2. 将数据库文件复制到临时目录
 3. 从副本中读取数据
@@ -283,29 +280,29 @@ python main.py \
 
 #### 域名分析
 
-- \*\*按访问次数排序的热门网站
-- \*\*按停留时间排序的网站
-- \*\*域名访问频率统计
+- **按访问次数排序的热门网站
+- **按停留时间排序的网站
+- **域名访问频率统计
 
 #### 网站分类
 
 系统内置15+网站分类：
 
-| 分类   | 示例网站                        |
-| ---- | --------------------------- |
-| 搜索引擎 | Google, 百度, Bing            |
-| 社交媒体 | 微信, 微博, 知乎, Facebook        |
-| 新闻媒体 | 腾讯新闻, 网易新闻, 36氪             |
-| 视频娱乐 | 抖音, B站, YouTube, Netflix    |
-| 购物电商 | 淘宝, 京东, 拼多多, Amazon         |
-| 教育学习 | Coursera, 网易云课堂, MOOC       |
+| 分类 | 示例网站 |
+|------|-----------|
+| 搜索引擎 | Google, 百度, Bing |
+| 社交媒体 | 微信, 微博, 知乎, Facebook |
+| 新闻媒体 | 腾讯新闻, 网易新闻, 36氪 |
+| 视频娱乐 | 抖音, B站, YouTube, Netflix |
+| 购物电商 | 淘宝, 京东, 拼多多, Amazon |
+| 教育学习 | Coursera, 网易云课堂, MOOC |
 | 技术开发 | GitHub, StackOverflow, CSDN |
-| 金融理财 | 东方财富, 雪球, 支付宝               |
-| 旅游出行 | 携程, 飞猪, 12306               |
-| 医疗健康 | 丁香园, 好大夫在线                  |
-| 游戏娱乐 | Steam, 网易游戏, 腾讯游戏           |
-| 音乐音频 | 网易云音乐, QQ音乐                 |
-| 工具服务 | 翻译, 地图, 天气, 邮箱              |
+| 金融理财 | 东方财富, 雪球, 支付宝 |
+| 旅游出行 | 携程, 飞猪, 12306 |
+| 医疗健康 | 丁香园, 好大夫在线 |
+| 游戏娱乐 | Steam, 网易游戏, 腾讯游戏 |
+| 音乐音频 | 网易云音乐, QQ音乐 |
+| 工具服务 | 翻译, 地图, 天气, 邮箱 |
 
 #### 时间模式分析
 
@@ -326,27 +323,27 @@ python main.py \
 
 ##### 性格特征分析（参考MBTI和大五人格）
 
-| 维度    | 分析依据               |
-| ----- | ------------------ |
-| 内向/外向 | 社交网站使用频率、互动类网站访问   |
+| 维度 | 分析依据 |
+|------|---------|
+| 内向/外向 | 社交网站使用频率、互动类网站访问 |
 | 思考/情感 | 内容偏好（理性分析 vs 情感内容） |
-| 判断/知觉 | 访问时间规律性、计划类网站使用    |
-| 开放性   | 内容多样性、探索类网站访问      |
-| 尽责性   | 工作相关网站、学习类网站使用     |
-| 情绪稳定性 | 心理健康相关网站、内容类型      |
-| 宜人性   | 社交互动方式、帮助类网站使用     |
+| 判断/知觉 | 访问时间规律性、计划类网站使用 |
+| 开放性 | 内容多样性、探索类网站访问 |
+| 尽责性 | 工作相关网站、学习类网站使用 |
+| 情绪稳定性 | 心理健康相关网站、内容类型 |
+| 宜人性 | 社交互动方式、帮助类网站使用 |
 
 ##### 生活习惯分析
 
-| 维度     | 分析内容            |
-| ------ | --------------- |
+| 维度 | 分析内容 |
+|------|---------|
 | 工作生活平衡 | 工作时间与非工作时间的访问模式 |
-| 科技熟练度  | 技术网站、开发工具的使用频率  |
-| 学习态度   | 教育类网站、知识平台的访问情况 |
-| 娱乐偏好   | 视频、游戏、社交媒体的使用模式 |
-| 购物习惯   | 电商网站访问频率、时间分布   |
-| 健康意识   | 医疗健康类网站访问情况     |
-| 社交活跃度  | 社交媒体使用频率、互动类型   |
+| 科技熟练度 | 技术网站、开发工具的使用频率 |
+| 学习态度 | 教育类网站、知识平台的访问情况 |
+| 娱乐偏好 | 视频、游戏、社交媒体的使用模式 |
+| 购物习惯 | 电商网站访问频率、时间分布 |
+| 健康意识 | 医疗健康类网站访问情况 |
+| 社交活跃度 | 社交媒体使用频率、互动类型 |
 
 ##### 兴趣领域识别
 
@@ -360,7 +357,6 @@ python main.py \
 ##### 个性化建议
 
 基于用户行为模式提供：
-
 - 内容推荐方向
 - 生活习惯建议
 - 时间管理建议
@@ -381,7 +377,6 @@ python main.py \
 > 你是一位专业的用户行为分析师和心理学家，擅长通过分析用户的网络浏览行为来推断其性格特征、生活习惯和兴趣爱好。
 
 **分析原则**：
-
 - 基于事实：所有推断必须有数据支持
 - 保持客观：不进行价值判断
 - 考虑上下文：结合访问时间、频率、内容类型综合分析
@@ -389,15 +384,15 @@ python main.py \
 
 #### 模拟模式 vs API模式
 
-| 特性        | 模拟模式        | API模式     |
-| --------- | ----------- | --------- |
-| 是否需要API密钥 | ❌ 不需要       | ✅ 需要      |
-| 分析质量      | 基于规则的智能推断   | 大模型深度分析   |
-| 适用场景      | 测试、演示、无API时 | 生产环境、深度分析 |
-| 运行速度      | 极快          | 取决于API响应  |
-| 费用        | 免费          | 需支付API费用  |
+| 特性 | 模拟模式 | API模式 |
+|--------|---------|---------|
+| 是否需要API密钥 | ❌ 不需要 | ✅ 需要 |
+| 分析质量 | 基于规则的智能推断 | 大模型深度分析 |
+| 适用场景 | 测试、演示、无API时 | 生产环境、深度分析 |
+| 运行速度 | 极快 | 取决于API响应 |
+| 费用 | 免费 | 需支付API费用 |
 
-***
+---
 
 ## ⚙️ 配置说明
 
@@ -407,36 +402,36 @@ python main.py \
 
 #### 各API提供商环境变量配置
 
-| 提供商          | 环境变量名               | 默认Base URL                                                     | 默认模型              | 官方名称   |
-| ------------ | ------------------- | -------------------------------------------------------------- | ----------------- | ------ |
-| **OpenAI**   | `OPENAI_API_KEY`    | `https://api.openai.com/v1`                                    | `gpt-3.5-turbo`   | OpenAI |
-| **DeepSeek** | `DEEPSEEK_API_KEY`  | `https://api.deepseek.com/v1`                                  | `deepseek-chat`   | 深度求索   |
-| **通义千问**     | `DASHSCOPE_API_KEY` | `https://dashscope.aliyuncs.com/compatible-mode/v1`            | `qwen-plus`       | 阿里通义千问 |
-| **文心一言**     | `WENXIN_API_KEY`    | `https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop` | `ernie-3.5-turbo` | 百度文心一言 |
-| **星火**       | `SPARK_API_KEY`     | `https://spark-api-open.xf-yun.com/v1`                         | `generalv3.5`     | 科大讯飞星火 |
-| **智谱清言**     | `ZHIPU_API_KEY`     | `https://open.bigmodel.cn/api/paas/v4`                         | `glm-4`           | 智谱清言   |
-| **自定义**      | `CUSTOM_API_KEY`    | 需指定                                                            | 需指定               | 自定义API |
+| 提供商 | 环境变量名 | 默认Base URL | 默认模型 | 官方名称 |
+|--------|-----------|--------------|---------|---------|
+| **OpenAI** | `OPENAI_API_KEY` | `https://api.openai.com/v1` | `gpt-3.5-turbo` | OpenAI |
+| **DeepSeek** | `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-chat` | 深度求索 |
+| **通义千问** | `DASHSCOPE_API_KEY` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | 阿里通义千问 |
+| **文心一言** | `WENXIN_API_KEY` | `https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop` | `ernie-3.5-turbo` | 百度文心一言 |
+| **星火** | `SPARK_API_KEY` | `https://spark-api-open.xf-yun.com/v1` | `generalv3.5` | 科大讯飞星火 |
+| **智谱清言** | `ZHIPU_API_KEY` | `https://open.bigmodel.cn/api/paas/v4` | `glm-4` | 智谱清言 |
+| **自定义** | `CUSTOM_API_KEY` | 需指定 | 需指定 | 自定义API |
 
 #### 各提供商支持的模型列表
 
-| 提供商          | 推荐模型              | 说明          |
-| ------------ | ----------------- | ----------- |
-| **OpenAI**   | `gpt-3.5-turbo`   | 性价比高，适合日常使用 |
-| <br />       | `gpt-4-turbo`     | 更强大，更贵      |
-| <br />       | `gpt-4o`          | 最新多模态模型     |
-| **DeepSeek** | `deepseek-chat`   | 对话模型，性价比高   |
-| <br />       | `deepseek-coder`  | 代码专用模型      |
-| **通义千问**     | `qwen-turbo`      | 快速响应        |
-| <br />       | `qwen-plus`       | 平衡性能和价格     |
-| <br />       | `qwen-max`        | 最高性能        |
-| **文心一言**     | `ernie-3.5-turbo` | 主流模型        |
-| <br />       | `ernie-4.0`       | 旗舰模型        |
-| <br />       | `ernie-speed`     | 轻量快速        |
-| **星火**       | `generalv3`       | V3.0版本      |
-| <br />       | `generalv3.5`     | V3.5版本（推荐）  |
-| **智谱清言**     | `glm-4`           | 最新GLM-4模型   |
-| <br />       | `glm-3-turbo`     | 性价比高        |
-| <br />       | `glm-4v`          | 多模态模型       |
+| 提供商 | 推荐模型 | 说明 |
+|--------|---------|------|
+| **OpenAI** | `gpt-3.5-turbo` | 性价比高，适合日常使用 |
+| | `gpt-4-turbo` | 更强大，更贵 |
+| | `gpt-4o` | 最新多模态模型 |
+| **DeepSeek** | `deepseek-chat` | 对话模型，性价比高 |
+| | `deepseek-coder` | 代码专用模型 |
+| **通义千问** | `qwen-turbo` | 快速响应 |
+| | `qwen-plus` | 平衡性能和价格 |
+| | `qwen-max` | 最高性能 |
+| **文心一言** | `ernie-3.5-turbo` | 主流模型 |
+| | `ernie-4.0` | 旗舰模型 |
+| | `ernie-speed` | 轻量快速 |
+| **星火** | `generalv3` | V3.0版本 |
+| | `generalv3.5` | V3.5版本（推荐） |
+| **智谱清言** | `glm-4` | 最新GLM-4模型 |
+| | `glm-3-turbo` | 性价比高 |
+| | `glm-4v` | 多模态模型 |
 
 ### 环境变量配置
 
@@ -497,7 +492,6 @@ export USE_MOCK_MODE=False
 #### 永久配置（推荐）
 
 **Windows (PowerShell):**
-
 ```powershell
 # 永久设置环境变量（当前用户）
 [Environment]::SetEnvironmentVariable("DEEPSEEK_API_KEY", "sk-xxxxxxxx", "User")
@@ -505,7 +499,6 @@ export USE_MOCK_MODE=False
 ```
 
 **macOS (zsh):**
-
 ```bash
 # 添加到 ~/.zshrc 文件
 echo 'export DEEPSEEK_API_KEY=sk-xxxxxxxx' >> ~/.zshrc
@@ -514,7 +507,6 @@ source ~/.zshrc
 ```
 
 **Linux (bash):**
-
 ```bash
 # 添加到 ~/.bashrc 文件
 echo 'export DEEPSEEK_API_KEY=sk-xxxxxxxx' >> ~/.bashrc
@@ -526,37 +518,37 @@ source ~/.bashrc
 
 `config.py` 中包含所有可配置参数：
 
-| 参数                     | 默认值        | 说明                      |
-| ---------------------- | ---------- | ----------------------- |
-| `HISTORY_DAYS`         | 30         | 分析最近多少天的历史记录            |
-| `SAMPLE_RECORDS_LIMIT` | 50         | 提供给大模型的样本记录数            |
-| `TOP_DOMAINS_LIMIT`    | 20         | 统计时的域名数量限制              |
-| `TIME_SPENT_THRESHOLD` | 1800       | 停留时间计算阈值（秒）             |
-| `DEFAULT_LLM_PROVIDER` | "openai"   | 默认使用的API提供商             |
-| `USE_MOCK_MODE`        | True       | 是否使用模拟模式（不调用实际API）      |
-| `OUTPUT_DIR`           | "./output" | 输出目录                    |
-| `OUTPUT_FORMAT`        | "json"     | 输出格式（json/txt/html/all） |
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| `HISTORY_DAYS` | 30 | 分析最近多少天的历史记录 |
+| `SAMPLE_RECORDS_LIMIT` | 50 | 提供给大模型的样本记录数 |
+| `TOP_DOMAINS_LIMIT` | 20 | 统计时的域名数量限制 |
+| `TIME_SPENT_THRESHOLD` | 1800 | 停留时间计算阈值（秒） |
+| `DEFAULT_LLM_PROVIDER` | "openai" | 默认使用的API提供商 |
+| `USE_MOCK_MODE` | True | 是否使用模拟模式（不调用实际API） |
+| `OUTPUT_DIR` | "./output" | 输出目录 |
+| `OUTPUT_FORMAT` | "json" | 输出格式（json/txt/html/all） |
 
 ### 命令行参数说明
 
-| 参数                 | 缩写   | 默认值        | 说明                                                               |
-| ------------------ | ---- | ---------- | ---------------------------------------------------------------- |
-| `--days`           | `-d` | 30         | 分析最近多少天的历史记录                                                     |
-| `--browsers`       | `-b` | 全部可用       | 指定要分析的浏览器，多个用逗号分隔                                                |
-| `--use-api`        | -    | False      | 使用实际的大模型API（默认使用模拟模式）                                            |
-| `--provider`       | `-p` | 配置文件中的默认值  | API提供商名称：openai, deepseek, qianwen, wenxin, spark, zhipu, custom |
-| `--api-key`        | -    | 环境变量       | API密钥（如不指定，将从环境变量读取）                                             |
-| `--base-url`       | -    | 提供商默认值     | API基础URL（自定义API时必须指定）                                            |
-| `--model`          | `-m` | 提供商默认模型    | 使用的模型名称                                                          |
-| `--temperature`    | `-t` | 0.7        | 温度参数（0-2），越低越确定，越高越随机                                            |
-| `--max-tokens`     | -    | 4000       | 最大输出token数                                                       |
-| `--output`         | `-o` | "./output" | 输出目录                                                             |
-| `--format`         | `-f` | "json"     | 输出格式：json, txt, html, all                                        |
-| `--no-save`        | -    | False      | 不保存结果到文件                                                         |
-| `--verbose`        | `-v` | False      | 显示详细输出                                                           |
-| `--list-providers` | -    | -          | 列出所有支持的API提供商并退出                                                 |
+| 参数 | 缩写 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--days` | `-d` | 30 | 分析最近多少天的历史记录 |
+| `--browsers` | `-b` | 全部可用 | 指定要分析的浏览器，多个用逗号分隔 |
+| `--use-api` | - | False | 使用实际的大模型API（默认使用模拟模式） |
+| `--provider` | `-p` | 配置文件中的默认值 | API提供商名称：openai, deepseek, qianwen, wenxin, spark, zhipu, custom |
+| `--api-key` | - | 环境变量 | API密钥（如不指定，将从环境变量读取） |
+| `--base-url` | - | 提供商默认值 | API基础URL（自定义API时必须指定） |
+| `--model` | `-m` | 提供商默认模型 | 使用的模型名称 |
+| `--temperature` | `-t` | 0.7 | 温度参数（0-2），越低越确定，越高越随机 |
+| `--max-tokens` | - | 4000 | 最大输出token数 |
+| `--output` | `-o` | "./output" | 输出目录 |
+| `--format` | `-f` | "json" | 输出格式：json, txt, html, all |
+| `--no-save` | - | False | 不保存结果到文件 |
+| `--verbose` | `-v` | False | 显示详细输出 |
+| `--list-providers` | - | - | 列出所有支持的API提供商并退出 |
 
-***
+---
 
 ## 📁 输出格式
 
@@ -572,20 +564,18 @@ source ~/.bashrc
 - **evidence**: 支持证据列表
 
 **特点分配**：
-
-| 分类   | 数量 | 说明                                     |
-| ---- | -- | -------------------------------------- |
-| 性格特征 | 7个 | 内向/外向、思考/情感、判断/知觉、开放性、尽责性、情绪稳定性、宜人性    |
+| 分类 | 数量 | 说明 |
+|------|------|------|
+| 性格特征 | 7个 | 内向/外向、思考/情感、判断/知觉、开放性、尽责性、情绪稳定性、宜人性 |
 | 生活习惯 | 7个 | 工作生活平衡、科技熟练度、学习态度、娱乐偏好、购物习惯、健康意识、社交活跃度 |
-| 兴趣领域 | 3个 | 最重要的3个兴趣领域                             |
-| 综合洞察 | 3个 | 从建议和风险中提炼的关键洞察                         |
+| 兴趣领域 | 3个 | 最重要的3个兴趣领域 |
+| 综合洞察 | 3个 | 从建议和风险中提炼的关键洞察 |
 
 ### HTML可视化报告（推荐）
 
 使用 `--format html` 或 `--format all` 可以生成精美的可视化网页报告。
 
 **特性**：
-
 - 🎨 现代化UI设计，支持深色渐变主题
 - 📋 顶部跳转索引，点击可快速跳转到对应特点
 - 🔄 平滑滚动和动画效果
@@ -594,7 +584,6 @@ source ~/.bashrc
 - ⬆️ 返回顶部按钮
 
 **使用方式**：
-
 ```bash
 # 仅生成HTML报告
 python main.py --format html
@@ -608,7 +597,6 @@ python main.py --format html --output ./my_reports
 
 **查看报告**：
 生成的HTML文件可以直接用浏览器打开：
-
 - Windows: 双击 `.html` 文件
 - macOS/Linux: `open analysis_xxx.html` 或用浏览器打开
 
@@ -665,7 +653,7 @@ python main.py --format html --output ./my_reports
 - 个性化建议
 - 风险提示
 
-***
+---
 
 ## 🔧 高级用法
 
@@ -727,7 +715,7 @@ class MyBrowserHistory(ChromeHistory):
     }
 ```
 
-***
+---
 
 ## ⚠️ 注意事项
 
@@ -744,10 +732,12 @@ class MyBrowserHistory(ChromeHistory):
    - 浏览器必须完全关闭才能读取历史记录（某些浏览器可能在后台运行）
    - 某些企业版浏览器可能有自定义的历史记录存储位置
    - Firefox的配置文件路径可能因版本而异
+
 2. **数据准确性**
    - 停留时间是估算值，基于相邻访问的时间差
    - 无法获取精确的页面停留时间（浏览器不跟踪鼠标活动等）
    - 网站分类基于域名匹配，可能存在误分类
+
 3. **分析局限性**
    - 仅基于浏览行为，无法获取：
      - 实际页面内容（需要爬取网页内容）
@@ -762,20 +752,18 @@ class MyBrowserHistory(ChromeHistory):
 2. **Windows任务管理器** - 结束所有浏览器进程
 3. **等待几秒钟** - 让系统释放文件锁
 
-***
+---
 
 ## 🐛 常见问题
 
 ### Q1: 提示"未找到可用的浏览器历史记录"
 
 **可能原因：**
-
 - 浏览器正在运行，数据库被锁定
 - 浏览器未安装或从未使用过
 - 浏览器配置文件位置非标准位置
 
 **解决方法：**
-
 1. 完全关闭浏览器（包括后台进程）
 2. 检查浏览器是否正常使用过（访问过一些网站）
 3. 手动指定历史记录文件路径
@@ -783,13 +771,11 @@ class MyBrowserHistory(ChromeHistory):
 ### Q2: 使用API模式下分析结果不够准确
 
 **可能原因：**
-
 - 历史记录数量太少（建议至少100条以上）
 - 统计周期太短（建议至少7天）
 - 浏览行为本身不够典型
 
 **解决方法：**
-
 1. 增加分析天数 `--days 90`
 2. 确保浏览器使用多个浏览器的数据
 3. 检查是否有足够的多样化浏览行为
@@ -797,7 +783,6 @@ class MyBrowserHistory(ChromeHistory):
 ### Q3: 如何查看更深度分析？
 
 **建议：**
-
 1. 使用更长的统计周期（30-90天）
 2. 合并多个浏览器的数据
 3. 使用实际的大模型API（而非模拟模式）
@@ -809,14 +794,14 @@ class MyBrowserHistory(ChromeHistory):
 
 #### 内置支持的API提供商
 
-| 提供商          | 类型 | 推荐模型                                  | 环境变量名               |
-| ------------ | -- | ------------------------------------- | ------------------- |
-| **OpenAI**   | 海外 | `gpt-3.5-turbo`, `gpt-4`              | `OPENAI_API_KEY`    |
-| **DeepSeek** | 国产 | `deepseek-chat`, `deepseek-coder`     | `DEEPSEEK_API_KEY`  |
-| **通义千问**     | 国产 | `qwen-turbo`, `qwen-plus`, `qwen-max` | `DASHSCOPE_API_KEY` |
-| **文心一言**     | 国产 | `ernie-3.5-turbo`, `ernie-4.0`        | `WENXIN_API_KEY`    |
-| **星火**       | 国产 | `generalv3`, `generalv3.5`            | `SPARK_API_KEY`     |
-| **智谱清言**     | 国产 | `glm-3-turbo`, `glm-4`                | `ZHIPU_API_KEY`     |
+| 提供商 | 类型 | 推荐模型 | 环境变量名 |
+|--------|------|---------|-----------|
+| **OpenAI** | 海外 | `gpt-3.5-turbo`, `gpt-4` | `OPENAI_API_KEY` |
+| **DeepSeek** | 国产 | `deepseek-chat`, `deepseek-coder` | `DEEPSEEK_API_KEY` |
+| **通义千问** | 国产 | `qwen-turbo`, `qwen-plus`, `qwen-max` | `DASHSCOPE_API_KEY` |
+| **文心一言** | 国产 | `ernie-3.5-turbo`, `ernie-4.0` | `WENXIN_API_KEY` |
+| **星火** | 国产 | `generalv3`, `generalv3.5` | `SPARK_API_KEY` |
+| **智谱清言** | 国产 | `glm-3-turbo`, `glm-4` | `ZHIPU_API_KEY` |
 
 #### 使用 `--list-providers` 查看完整列表
 
@@ -837,7 +822,7 @@ python main.py --use-api --provider custom \
 
 ### Q5: 分析结果可以信任吗？
 
-\*\*重要提示：
+**重要提示：
 
 - **仅供参考** - 所有分析都是基于行为模式的推断
 - **不是诊断** - 不能替代专业的心理评估
@@ -845,7 +830,7 @@ python main.py --use-api --provider custom \
 
 建议将分析结果作为自我了解自己的参考，而非绝对结论。
 
-***
+---
 
 ## 📝 更新日志
 
@@ -859,11 +844,13 @@ python main.py --use-api --provider custom \
 - ✅ 响应式设计，支持移动端
 - ✅ 返回顶部按钮
 - ✅ 平滑滚动和动画效果
+
 - ✨ **新增功能**：20个核心特点限制
 - ✅ 大模型提示词更新，要求恰好生成20个核心特点
 - ✅ 新增 `KeyInsight` 数据类，包含分类、标题、内容、置信度、证据
 - ✅ 特点分类：性格特征(7个) + 生活习惯(7个) + 兴趣领域(3个) + 综合洞察(3个)
 - ✅ 所有特点按重要性排序展示
+
 - ✅ 更新 `LLMAnalysisResult` 数据类，新增 `key_insights` 字段
 - ✅ 更新 `result_to_dict` 函数，支持 `key_insights` 序列化
 - ✅ 更新模拟分析函数，自动生成20个核心特点
@@ -892,7 +879,7 @@ python main.py --use-api --provider custom \
 - ✅ 命令行参数支持
 - ✅ 完整的配置系统
 
-***
+---
 
 ## 🤝 贡献指南
 
@@ -923,13 +910,13 @@ pylint browser_history/ analyzer/ utils/
 - 编写文档字符串
 - 保持代码简洁可读
 
-***
+---
 
 ## 📄 许可证
 
 本项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
 
-***
+---
 
 ## 📧 联系方式
 
@@ -938,21 +925,20 @@ pylint browser_history/ analyzer/ utils/
 - 提交 Issue
 - 发送 Pull Request
 
-***
+---
 
 ## 🙏 致谢
 
 感谢所有贡献者和用户的支持！
 
-***
+---
 
 **免责声明**：本工具仅供学习和研究使用。使用本工具即表示您同意：
-
 1. 仅在您自己的数据上使用
 2. 不会将分析结果用于任何非法目的
 3. 理解分析结果仅供参考，不构成任何专业建议
 4. 对使用本工具产生的任何后果自行负责
 
-***
+---
 
 *最后更新：2026年4月25日*
