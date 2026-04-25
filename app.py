@@ -18,7 +18,7 @@ def search():
     if not user_question:
         return jsonify({'error': '请输入您的问题'}), 400
     
-    from services.llm_service import analyze_question
+    from services.llm_service import analyze_question, analyze_books_with_reasons
     from services.jd_spider import search_books
     
     # 使用大模型分析问题
@@ -29,6 +29,12 @@ def search():
     search_query = ' '.join(keywords) if keywords else user_question
     
     books = search_books(search_query)
+    
+    # 使用大模型为每本书生成推荐理由和重要性评分
+    books = analyze_books_with_reasons(user_question, books)
+    
+    # 按照重要性评分从高到低排序
+    books.sort(key=lambda x: x.get('importance_score', 0), reverse=True)
     
     return jsonify({
         'analysis': analysis_result,
