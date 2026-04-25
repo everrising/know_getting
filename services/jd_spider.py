@@ -7,6 +7,8 @@ def search_books(keyword, max_results=10):
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
         'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        'Referer': 'https://www.jd.com/',
+        'Connection': 'keep-alive',
     }
     
     if isinstance(keyword, list):
@@ -15,101 +17,146 @@ def search_books(keyword, max_results=10):
     search_url = f'https://search.jd.com/Search?keyword={quote(keyword)}&enc=utf-8&wq={quote(keyword)}&pvid=123456789'
     
     try:
-        response = requests.get(search_url, headers=headers, timeout=10)
+        print(f"正在搜索京东: {search_url}")
+        response = requests.get(search_url, headers=headers, timeout=15)
         response.encoding = 'utf-8'
+        
+        print(f"京东响应状态码: {response.status_code}")
+        print(f"响应内容长度: {len(response.text)}")
         
         books = parse_jd_search_result(response.text, keyword)
         
-        return books[:max_results]
+        if books:
+            return books[:max_results]
+        else:
+            print("未解析到商品数据，使用备用方案")
+            return get_search_link_books(keyword, search_url)
         
     except Exception as e:
         print(f"京东搜索错误: {e}")
-        return get_mock_books(keyword)
+        import traceback
+        traceback.print_exc()
+        return get_search_link_books(keyword, search_url)
 
 def parse_jd_search_result(html, keyword):
     books = []
     
-    sku_pattern = r'data-sku="(\d+)"'
-    skus = re.findall(sku_pattern, html)
-    unique_skus = list(dict.fromkeys(skus))
+    li_pattern = r'<li[^>]*data-sku="(\d+)"[^>]*>[\s\S]*?</li>'
+    li_matches = re.findall(li_pattern, html)
     
-    price_pattern = r'<i>(\d+\.?\d*)</i>'
-    prices = re.findall(price_pattern, html)
+    if li_matches:
+        print(f"找到 {len(li_matches)} 个商品列表项")
     
-    name_pattern = r'<em>([^<]*?<font class="skcolor_ljg">[^<]*?</font>[^<]*?)</em>|<em>([^<]*?)</em>'
-    names = re.findall(name_pattern, html)
+    item_pattern = r'<li[^>]*data-sku="(\d+)"[^>]*>([\s\S]*?)</li>'
+    items = re.findall(item_pattern, html)
     
-    shop_pattern = r'<span class="J_im_icon"><a[^>]*?>([^<]*?)</a>'
-    shops = re.findall(shop_pattern, html)
+    print(f"解析到 {len(items)} 个商品")
     
-    for i, sku in enumerate(unique_skus[:10]):
-        if i < len(names):
-            name_match = names[i]
-            name = name_match[0] if name_match[0] else name_match[1]
-            name = re.sub(r'<[^>]+>', '', name).strip()
-        else:
-            name = f'{keyword}相关书籍 {i+1}'
+    for sku, item_html in items[:10]:
+        name = extract_name(item_html)
+        price = extract_price(item_html)
+        shop = extract_shop(item_html)
+        image = extract_image(item_html, sku)
         
-        price = prices[i] if i < len(prices) else '待定'
-        shop = shops[i] if i < len(shops) else '京东自营'
+        if not name:
+            name = f'{keyword}相关书籍'
         
         book = {
             'id': sku,
-            'name': name if name else f'{keyword}相关书籍',
-            'price': price,
-            'shop': shop,
+            'name': name,
+            'price': price if price else '价格待定',
+            'shop': shop if shop else '京东商家',
             'url': f'https://item.jd.com/{sku}.html',
-            'image': f'https://img10.360buyimg.com/n1/s350x449_jfs/t1/'
+            'image': image if image else ''
         }
         books.append(book)
-    
-    if not books:
-        return get_mock_books(keyword)
+        print(f"解析商品: sku={sku}, name={name[:30]}...")
     
     return books
 
-def get_mock_books(keyword):
-    mock_books = [
+def extract_name(html):
+    name_patterns = [
+        r'<em>([^<]*?<font class="skcolor_ljg">[^<]*?</font>[^<]*?)</em>',
+        r'<em>([^<]*?)</em>',
+        r'title="([^"]+)"',
+    ]
+    
+    for pattern in name_patterns:
+        matches = re.findall(pattern, html)
+        for match in matches:
+            if isinstance(match, tuple):
+                for m in match:
+                    if m and len(m.strip()) > 5:
+                        name = re.sub(r'<[^>]+>', '', m).strip()
+                        if name and len(name) > 2:
+                            return name
+            else:
+                if match and len(match.strip()) > 5:
+                    name = re.sub(r'<[^>]+>', '', match).strip()
+                    if name and len(name) > 2:
+                        return name
+    return None
+
+def extract_price(html):
+    price_patterns = [
+        r'<i>(\d+\.?\d*)</i>',
+        r'data-price="([^"]+)"',
+        r'¥(\d+\.?\d*)',
+    ]
+    
+    for pattern in price_patterns:
+        match = re.search(pattern, html)
+        if match:
+            return match.group(1)
+    return None
+
+def extract_shop(html):
+    shop_patterns = [
+        r'<span class="J_im_icon"><a[^>]*?>([^<]*?)</a>',
+        r'data-shop="([^"]+)"',
+        r'title="([^"]+店[^"]*)"',
+    ]
+    
+    for pattern in shop_patterns:
+        match = re.search(pattern, html)
+        if match:
+            return match.group(1)
+    return None
+
+def extract_image(html, sku):
+    img_patterns = [
+        r'data-lazy-img="([^"]+)"',
+        r'data-img="([^"]+)"',
+        r'src="(//img[^"]+\.jpg[^"]*)"',
+        r'src="(//img[^"]+\.png[^"]*)"',
+    ]
+    
+    for pattern in img_patterns:
+        match = re.search(pattern, html)
+        if match:
+            img_url = match.group(1)
+            if img_url.startswith('//'):
+                img_url = 'https:' + img_url
+            return img_url
+    
+    return f'https://img10.360buyimg.com/n1/s350x449_jfs/t1/'
+
+def get_search_link_books(keyword, search_url):
+    print(f"使用搜索链接作为备用: {search_url}")
+    
+    fallback_books = [
         {
-            'id': '100012345678',
-            'name': f'{keyword}入门到精通（第4版）',
-            'price': '59.90',
-            'shop': '京东自营',
-            'url': 'https://item.jd.com/100012345678.html',
-            'image': 'https://img10.360buyimg.com/n1/s350x449_jfs/t1/123456/789/12345/67890/abcdef12/abcdef1234567890.jpg'
-        },
-        {
-            'id': '100087654321',
-            'name': f'{keyword}实战指南：从入门到项目实战',
-            'price': '79.00',
-            'shop': '新华书店旗舰店',
-            'url': 'https://item.jd.com/100087654321.html',
-            'image': 'https://img10.360buyimg.com/n1/s350x449_jfs/t1/98765/432/98765/43210/abcdef98/abcdef9876543210.jpg'
-        },
-        {
-            'id': '100011223344',
-            'name': f'{keyword}经典教程：零基础学{keyword}',
-            'price': '45.50',
-            'shop': '京东自营',
-            'url': 'https://item.jd.com/100011223344.html',
-            'image': 'https://img10.360buyimg.com/n1/s350x449_jfs/t1/11223/344/11223/33440/abcdef11/abcdef1122334455.jpg'
-        },
-        {
-            'id': '100055667788',
-            'name': f'{keyword}进阶与提升：核心技术详解',
-            'price': '89.90',
-            'shop': '博文图书专营店',
-            'url': 'https://item.jd.com/100055667788.html',
-            'image': 'https://img10.360buyimg.com/n1/s350x449_jfs/t1/55667/788/55667/78890/abcdef55/abcdef5566778899.jpg'
-        },
-        {
-            'id': '100099887766',
-            'name': f'{keyword}面试宝典：常见问题与解答',
-            'price': '68.00',
-            'shop': '机械工业出版社',
-            'url': 'https://item.jd.com/100099887766.html',
-            'image': 'https://img10.360buyimg.com/n1/s350x449_jfs/t1/99887/766/99887/76650/abcdef99/abcdef9988776655.jpg'
+            'id': 'search',
+            'name': f'京东搜索：{keyword}相关书籍',
+            'price': '点击查看',
+            'shop': '京东图书',
+            'url': search_url,
+            'image': '',
+            'note': '由于反爬限制，请点击链接到京东查看详细商品'
         }
     ]
     
-    return mock_books
+    return fallback_books
+
+def get_mock_books(keyword):
+    return get_search_link_books(keyword, f'https://search.jd.com/Search?keyword={quote(keyword)}&enc=utf-8')
