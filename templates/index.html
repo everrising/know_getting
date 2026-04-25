@@ -296,19 +296,34 @@
         }
 
         .recommendation-reason {
-            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-            border-radius: 10px;
-            padding: 12px;
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 12px;
+            padding: 15px;
             margin-bottom: 15px;
-            border-left: 3px solid #0ea5e9;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            color: #475569;
+            border: 2px solid #f59e0b;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #78350f;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+
+        .recommendation-reason::before {
+            content: '💡 推荐理由';
+            display: block;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: #92400e;
         }
 
         .recommendation-reason .highlight {
-            color: #0369a1;
+            color: #b45309;
             font-weight: 600;
+        }
+
+        .recommendation-reason .reason-content {
+            display: block;
         }
 
         .importance-badge {
@@ -327,14 +342,41 @@
             color: #f59e0b;
         }
 
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-detail {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .btn-detail:hover {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+            transform: scale(1.02);
+        }
+
         .buy-btn {
-            width: 100%;
+            flex: 1;
             padding: 10px;
             background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: white;
             border: none;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.3s;
             text-decoration: none;
@@ -344,6 +386,223 @@
         }
 
         .buy-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: scale(1.02);
+        }
+
+        /* 商品详情模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin: 0;
+            padding-right: 40px;
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+        }
+
+        .modal-book-info {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .modal-book-image {
+            width: 150px;
+            height: 200px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .modal-book-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-book-details {
+            flex: 1;
+        }
+
+        .modal-book-name {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .modal-book-shop {
+            font-size: 0.95rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .modal-book-price {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        .modal-book-price::before {
+            content: '¥';
+            font-size: 1rem;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section-title {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .modal-recommendation {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 12px;
+            padding: 18px;
+            border: 2px solid #f59e0b;
+        }
+
+        .modal-recommendation-title {
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-recommendation-content {
+            color: #78350f;
+            line-height: 1.7;
+        }
+
+        .modal-product-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .modal-product-info p {
+            color: #555;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .modal-btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+        }
+
+        .modal-btn-primary:hover {
             background: linear-gradient(135deg, #c0392b, #a93226);
             transform: scale(1.02);
         }
@@ -457,6 +716,23 @@
         </div>
     </div>
 
+    <!-- 商品详情模态框 -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <div class="modal-header">
+                <h2 id="modalTitle">商品详情</h2>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 动态内容 -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" id="modalCloseBtn">关闭</button>
+                <a href="#" class="modal-btn modal-btn-primary" id="modalBuyBtn" target="_blank">🛒 去京东购买</a>
+            </div>
+        </div>
+    </div>
+
     <footer>
         © 2026 知识答疑书籍推荐系统 | 数据来源：京东
     </footer>
@@ -472,6 +748,116 @@
         const explanationText = document.getElementById('explanationText');
         const booksGrid = document.getElementById('booksGrid');
         const resultCount = document.getElementById('resultCount');
+
+        // 模态框相关元素
+        const detailModal = document.getElementById('detailModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalBuyBtn = document.getElementById('modalBuyBtn');
+
+        // 当前显示的商品数据
+        let currentBooks = [];
+
+        // 模态框事件
+        modalClose.addEventListener('click', closeModal);
+        modalCloseBtn.addEventListener('click', closeModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) {
+                closeModal();
+            }
+        });
+
+        function openModal(bookIndex) {
+            const book = currentBooks[bookIndex];
+            if (!book) return;
+
+            modalTitle.textContent = book.name;
+            modalBuyBtn.href = book.url;
+
+            // 构建模态框内容
+            const imageUrl = book.image && book.image.startsWith('http') 
+                ? book.image 
+                : '';
+            
+            const imageHtml = imageUrl 
+                ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(book.name)}" onerror="this.parentElement.innerHTML='<div class=\\'book-image-placeholder\\'>暂无封面</div>'">`
+                : '<div class="book-image-placeholder">📕 暂无封面</div>';
+
+            // 处理推荐理由（移除"推荐里有哦："前缀）
+            let recommendationReason = book.recommendation_reason || '';
+            if (recommendationReason.startsWith('推荐里有哦：')) {
+                recommendationReason = recommendationReason.slice(7);
+            }
+
+            // 获取商品详情信息
+            const details = book.details || {};
+            const intro = details.intro || '';
+            const specs = details.specs || '';
+            const description = details.description || '';
+            const features = details.features || [];
+
+            // 构建商品信息部分
+            let productInfoHtml = '';
+            if (intro || specs || description || features.length > 0) {
+                productInfoHtml = `
+                    <div class="modal-section">
+                        <h3 class="modal-section-title">商品信息</h3>
+                        <div class="modal-product-info">
+                            ${intro ? `<p><strong>商品介绍：</strong>${escapeHtml(intro)}</p>` : ''}
+                            ${specs ? `<p><strong>规格参数：</strong>${escapeHtml(specs)}</p>` : ''}
+                            ${description ? `<p><strong>商品描述：</strong>${escapeHtml(description)}</p>` : ''}
+                            ${features.length > 0 ? `<p><strong>商品特点：</strong>${escapeHtml(features.join('；'))}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                productInfoHtml = `
+                    <div class="modal-section">
+                        <h3 class="modal-section-title">商品信息</h3>
+                        <div class="modal-product-info">
+                            <p>暂无详细商品信息，请点击"去京东购买"查看完整商品详情。</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modalBody.innerHTML = `
+                <div class="modal-book-info">
+                    <div class="modal-book-image">
+                        ${imageHtml}
+                    </div>
+                    <div class="modal-book-details">
+                        <h3 class="modal-book-name">${escapeHtml(book.name)}</h3>
+                        <p class="modal-book-shop">🏪 ${escapeHtml(book.shop || '京东商家')}</p>
+                        <p class="modal-book-price">${escapeHtml(book.price || '价格待定')}</p>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h3 class="modal-section-title">AI推荐理由</h3>
+                    <div class="modal-recommendation">
+                        <div class="modal-recommendation-title">
+                            💡 为您推荐
+                        </div>
+                        <div class="modal-recommendation-content">
+                            ${escapeHtml(recommendationReason) || '暂无推荐理由'}
+                        </div>
+                    </div>
+                </div>
+
+                ${productInfoHtml}
+            `;
+
+            detailModal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            detailModal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
 
         clearBtn.addEventListener('click', () => {
             questionInput.value = '';
@@ -543,6 +929,9 @@
             const analysis = data.analysis;
             const books = data.books;
 
+            // 保存当前商品列表供模态框使用
+            currentBooks = books;
+
             if (analysis.keywords && analysis.keywords.length > 0) {
                 keywordsContainer.innerHTML = analysis.keywords
                     .map(keyword => `<span class="keyword-tag">${escapeHtml(keyword)}</span>`)
@@ -554,8 +943,8 @@
             explanationText.textContent = analysis.explanation || '正在为您推荐相关书籍...';
 
             if (books && books.length > 0) {
-                resultCount.textContent = `共找到 ${books.length} 本相关书籍`;
-                booksGrid.innerHTML = books.map(book => createBookCard(book)).join('');
+                resultCount.textContent = `共找到 ${books.length} 本相关书籍（AI已为您智能排序）`;
+                booksGrid.innerHTML = books.map((book, index) => createBookCard(book, index)).join('');
             } else {
                 resultCount.textContent = '未找到相关书籍';
                 booksGrid.innerHTML = '<p style="color: white; text-align: center; padding: 40px;">抱歉，未找到相关书籍，请尝试使用其他关键词。</p>';
@@ -566,7 +955,7 @@
             resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        function createBookCard(book) {
+        function createBookCard(book, index) {
             const imageUrl = book.image && book.image.startsWith('http') 
                 ? book.image 
                 : '';
@@ -578,8 +967,14 @@
             const importanceScore = book.importance_score || 5;
             const stars = '⭐'.repeat(Math.min(importanceScore, 10));
             
-            const reasonHtml = book.recommendation_reason 
-                ? `<div class="recommendation-reason">${escapeHtml(book.recommendation_reason)}</div>`
+            // 处理推荐理由（移除"推荐里有哦："前缀，因为CSS已经添加了标题）
+            let recommendationReason = book.recommendation_reason || '';
+            if (recommendationReason.startsWith('推荐里有哦：')) {
+                recommendationReason = recommendationReason.slice(7);
+            }
+            
+            const reasonHtml = recommendationReason 
+                ? `<div class="recommendation-reason"><span class="reason-content">${escapeHtml(recommendationReason)}</span></div>`
                 : '';
 
             return `
@@ -596,9 +991,14 @@
                         </div>
                         ${reasonHtml}
                         <p class="book-price">${escapeHtml(book.price || '价格待定')}</p>
-                        <a href="${escapeHtml(book.url)}" target="_blank" class="buy-btn">
-                            🛒 去京东购买
-                        </a>
+                        <div class="action-buttons">
+                            <button class="btn-detail" onclick="openModal(${index})">
+                                🔍 查看详情
+                            </button>
+                            <a href="${escapeHtml(book.url)}" target="_blank" class="buy-btn">
+                                🛒 去京东
+                            </a>
+                        </div>
                     </div>
                 </div>
             `;

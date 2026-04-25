@@ -158,5 +158,143 @@ def get_search_link_books(keyword, search_url):
     
     return fallback_books
 
+def get_product_details(sku):
+    """
+    爬取京东商品详情页，获取商品介绍、规格参数等信息
+    """
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        'Referer': 'https://www.jd.com/',
+        'Connection': 'keep-alive',
+    }
+    
+    product_url = f'https://item.jd.com/{sku}.html'
+    
+    try:
+        print(f"正在爬取商品详情: {product_url}")
+        response = requests.get(product_url, headers=headers, timeout=15)
+        response.encoding = 'utf-8'
+        
+        details = {
+            'sku': sku,
+            'intro': '',
+            'specs': '',
+            'description': '',
+            'features': []
+        }
+        
+        # 提取商品介绍（通常在商品参数区域）
+        # 尝试提取商品标题下方的简介
+        intro_patterns = [
+            r'<div class="p-parameter"[^>]*>([\s\S]*?)</div>',
+            r'<ul class="parameter2"[^>]*>([\s\S]*?)</ul>',
+            r'<div class="p-detail"[^>]*>([\s\S]*?)</div>',
+        ]
+        
+        for pattern in intro_patterns:
+            match = re.search(pattern, response.text)
+            if match:
+                intro_html = match.group(1)
+                # 提取纯文本
+                intro_text = re.sub(r'<[^>]+>', ' ', intro_html)
+                intro_text = re.sub(r'\s+', ' ', intro_text).strip()
+                if intro_text and len(intro_text) > 10:
+                    details['intro'] = intro_text
+                    break
+        
+        # 提取规格参数
+        specs_patterns = [
+            r'<div class="Ptable"[^>]*>([\s\S]*?)</div>',
+            r'<table[^>]*class=".*?Ptable.*?"[^>]*>([\s\S]*?)</table>',
+            r'<div class="table-loading"[^>]*>([\s\S]*?)</div>',
+        ]
+        
+        for pattern in specs_patterns:
+            match = re.search(pattern, response.text)
+            if match:
+                specs_html = match.group(1)
+                specs_text = re.sub(r'<[^>]+>', ' ', specs_html)
+                specs_text = re.sub(r'\s+', ' ', specs_text).strip()
+                if specs_text and len(specs_text) > 20:
+                    details['specs'] = specs_text
+                    break
+        
+        # 提取商品描述（商品详情图区域的文字描述）
+        desc_patterns = [
+            r'<div class="detail-content"[^>]*>([\s\S]*?)</div>',
+            r'<div class="book-detail-content"[^>]*>([\s\S]*?)</div>',
+            r'<div class="m-content"[^>]*>([\s\S]*?)</div>',
+        ]
+        
+        for pattern in desc_patterns:
+            match = re.search(pattern, response.text)
+            if match:
+                desc_html = match.group(1)
+                desc_text = re.sub(r'<[^>]+>', ' ', desc_html)
+                desc_text = re.sub(r'\s+', ' ', desc_text).strip()
+                if desc_text and len(desc_text) > 50:
+                    details['description'] = desc_text
+                    break
+        
+        # 提取商品特点/卖点
+        features_patterns = [
+            r'<ul class="p-list"[^>]*>([\s\S]*?)</ul>',
+            r'<div class="feature"[^>]*>([\s\S]*?)</div>',
+            r'<div class="book-feature"[^>]*>([\s\S]*?)</div>',
+        ]
+        
+        for pattern in features_patterns:
+            match = re.search(pattern, response.text)
+            if match:
+                features_html = match.group(1)
+                # 提取列表项
+                li_matches = re.findall(r'<li[^>]*>([^<]*?)</li>', features_html)
+                if li_matches:
+                    for li in li_matches:
+                        li_text = li.strip()
+                        if li_text and len(li_text) > 5:
+                            details['features'].append(li_text)
+        
+        # 如果没有提取到足够信息，尝试从页面其他位置提取
+        if not details['intro'] and not details['specs']:
+            # 尝试提取页面中的 meta 描述
+            meta_match = re.search(r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', response.text, re.IGNORECASE)
+            if meta_match:
+                details['intro'] = meta_match.group(1).strip()
+        
+        print(f"商品详情爬取结果: sku={sku}, intro长度={len(details['intro'])}, specs长度={len(details['specs'])}, features数量={len(details['features'])}")
+        
+        return details
+        
+    except Exception as e:
+        print(f"爬取商品详情错误: sku={sku}, 错误: {e}")
+        import traceback
+        traceback.print_exc()
+        return {
+            'sku': sku,
+            'intro': '',
+            'specs': '',
+            'description': '',
+            'features': []
+        }
+
+def get_books_with_details(books):
+    """
+    为书籍列表中的每个商品获取详细信息
+    """
+    books_with_details = []
+    
+    for book in books:
+        sku = book.get('id')
+        if sku and sku != 'search':
+            details = get_product_details(sku)
+            book['details'] = details
+        
+        books_with_details.append(book)
+    
+    return books_with_details
+
 def get_mock_books(keyword):
     return get_search_link_books(keyword, f'https://search.jd.com/Search?keyword={quote(keyword)}&enc=utf-8')
