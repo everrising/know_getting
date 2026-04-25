@@ -47,6 +47,7 @@ def extract_keywords_simple(text):
 def analyze_question(user_question):
     api_key = os.getenv('OPENAI_API_KEY')
     base_url = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+    model = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
     
     if not api_key:
         return {
@@ -76,8 +77,9 @@ def analyze_question(user_question):
 }}
 """
 
+        print(f"调用大模型API: base_url={base_url}, model={model}")
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model=model,
             messages=[
                 {"role": "system", "content": "你是一个专业的教育顾问。"},
                 {"role": "user", "content": prompt}
@@ -86,11 +88,13 @@ def analyze_question(user_question):
         )
         
         result = response.choices[0].message.content
+        print(f"大模型API返回结果: {result}")
         
         try:
             parsed = json.loads(result)
             return parsed
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            print(f"JSON解析错误: {e}, 原始内容: {result}")
             return {
                 'keywords': extract_keywords_simple(user_question),
                 'explanation': '大模型分析完成，正在为您推荐相关书籍。',
@@ -98,16 +102,19 @@ def analyze_question(user_question):
             }
             
     except Exception as e:
-        print(f"LLM服务错误: {e}")
+        print(f"LLM服务错误: {type(e).__name__}: {e}")
+        import traceback
+        traceback.print_exc()
         return {
             'keywords': extract_keywords_simple(user_question),
-            'explanation': '大模型服务暂时不可用，使用简单关键词提取。',
+            'explanation': f'大模型服务暂时不可用，使用简单关键词提取。错误: {str(e)}',
             'book_types': ['相关教程', '入门指南']
         }
 
 def analyze_books_with_reasons(user_question, books):
     api_key = os.getenv('OPENAI_API_KEY')
     base_url = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+    model = os.getenv('OPENAI_MODEL', 'gpt-3.5-turbo')
     
     if not api_key or not books:
         for book in books:
@@ -147,8 +154,9 @@ def analyze_books_with_reasons(user_question, books):
 4. 请根据书籍内容与用户问题的相关性，给出合理的评分和理由
 5. 只返回JSON格式，不要有其他文字"""
 
+        print(f"调用书籍分析API: base_url={base_url}, model={model}")
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model=model,
             messages=[
                 {"role": "system", "content": "你是一个专业的教育顾问和书籍推荐专家。"},
                 {"role": "user", "content": prompt}
@@ -157,6 +165,7 @@ def analyze_books_with_reasons(user_question, books):
         )
         
         result = response.choices[0].message.content
+        print(f"书籍分析API返回结果: {result}")
         
         try:
             parsed = json.loads(result)
@@ -175,14 +184,17 @@ def analyze_books_with_reasons(user_question, books):
             
             return books
             
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            print(f"书籍分析JSON解析错误: {e}, 原始内容: {result}")
             for book in books:
                 book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
                 book['importance_score'] = 5
             return books
             
     except Exception as e:
-        print(f"LLM书籍分析错误: {e}")
+        print(f"LLM书籍分析错误: {type(e).__name__}: {e}")
+        import traceback
+        traceback.print_exc()
         for book in books:
             book['recommendation_reason'] = '推荐里有哦：这本书包含相关知识点，可能对您有帮助。'
             book['importance_score'] = 5
