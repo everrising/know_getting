@@ -18,6 +18,7 @@ def search():
     if not user_question:
         return jsonify({'error': '请输入您的问题'}), 400
     
+    
     from services.llm_service import analyze_question, analyze_books_with_reasons
     from services.jd_spider import search_books
     
