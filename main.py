@@ -422,10 +422,36 @@ def main():
         
     except Exception as e:
         print(f"❌ 大模型分析时出错: {e}")
+        print(f"\n[诊断信息]")
+        print(f"  - 分析模式: {'API模式' if args.use_api else '模拟模式'}")
+        print(f"  - API提供商: {Config.DEFAULT_LLM_PROVIDER}")
+        if args.use_api:
+            print(f"  - 可能的原因:")
+            print(f"    1. API密钥配置错误或缺失")
+            print(f"    2. 网络连接问题")
+            print(f"    3. 模型名称错误")
+            print(f"    4. API余额不足")
+            print(f"  - 建议:")
+            print(f"    1. 检查环境变量是否正确配置")
+            print(f"    2. 检查网络连接")
+            print(f"    3. 不使用 --use-api 参数，使用模拟模式")
+            print(f"\n⚠  将使用模拟模式作为降级方案继续分析...")
+            
+            try:
+                print("\n正在使用模拟模式重新分析...")
+                llm_result = llm_analyzer.analyze(
+                    statistics_report=statistics_report,
+                    sample_records=sample_records,
+                    use_mock=True
+                )
+                print(f"✓ 模拟模式分析完成")
+            except Exception as e2:
+                print(f"❌ 模拟模式也失败了: {e2}")
+                llm_result = None
+        
         if args.verbose:
             import traceback
             traceback.print_exc()
-        llm_result = None
     
     # 4. 保存结果
     print()
@@ -562,17 +588,30 @@ def main():
             try:
                 if llm_result:
                     analysis_dict = result_to_dict(llm_result)
-                    HTMLReportGenerator.save(
-                        file_path=html_path,
-                        analysis_result=analysis_dict,
-                        statistics_report=statistics_report
-                    )
-                    print(f"✓ HTML报告已保存: {html_path}")
-                    print(f"  提示: 可以直接用浏览器打开此文件查看可视化报告")
                 else:
-                    print("⚠ 大模型分析结果为空，跳过HTML报告生成")
+                    print("⚠  大模型分析结果为空，将基于统计数据生成基础报告...")
+                    analysis_dict = {
+                        'summary': f'基于您最近{summary.get("total_days", 0)}天的浏览记录分析报告',
+                        'key_insights': [],
+                        'personality': {},
+                        'lifestyle': {},
+                        'interests': [],
+                        'recommendations': [],
+                        'risk_warnings': []
+                    }
+                
+                HTMLReportGenerator.save(
+                    file_path=html_path,
+                    analysis_result=analysis_dict,
+                    statistics_report=statistics_report
+                )
+                print(f"✓ HTML报告已保存: {html_path}")
+                print(f"  提示: 可以直接用浏览器打开此文件查看可视化报告")
             except Exception as e:
                 print(f"❌ 保存HTML报告失败: {e}")
+                if args.verbose:
+                    import traceback
+                    traceback.print_exc()
     
     print()
     print("=" * 60)

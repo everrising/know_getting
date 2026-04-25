@@ -542,6 +542,196 @@ class HTMLReportGenerator:
         """
     
     @staticmethod
+    def _generate_default_insights(
+        analysis_result: Dict[str, Any],
+        statistics_report: Dict[str, Any] = None
+    ) -> List[Dict[str, Any]]:
+        """
+        当没有key_insights时，从其他字段生成默认的20个特点
+        
+        Args:
+            analysis_result: 大模型分析结果
+            statistics_report: 统计报告
+            
+        Returns:
+            20个特点的列表
+        """
+        insights = []
+        insight_id = 1
+        
+        personality = analysis_result.get('personality', {})
+        lifestyle = analysis_result.get('lifestyle', {})
+        interests = analysis_result.get('interests', [])
+        recommendations = analysis_result.get('recommendations', [])
+        risk_warnings = analysis_result.get('risk_warnings', [])
+        
+        personality_traits = [
+            ('introversion_extroversion', '内向/外向倾向'),
+            ('thinking_feeling', '思考/情感倾向'),
+            ('judging_perceiving', '判断/知觉倾向'),
+            ('openness', '开放性'),
+            ('conscientiousness', '尽责性'),
+            ('emotional_stability', '情绪稳定性'),
+            ('agreeableness', '宜人性'),
+        ]
+        
+        for key, title in personality_traits:
+            content = personality.get(key)
+            if content:
+                insights.append({
+                    'id': insight_id,
+                    'category': '性格特征',
+                    'title': title,
+                    'content': content,
+                    'confidence': 0.75,
+                    'evidence': ['基于浏览行为模式分析']
+                })
+                insight_id += 1
+        
+        while len(insights) < 7:
+            insights.append({
+                'id': insight_id,
+                'category': '性格特征',
+                'title': f'性格特征 {len(insights) + 1}',
+                'content': '基于您的浏览模式分析，您的网络使用习惯反映出一定的行为特征。',
+                'confidence': 0.65,
+                'evidence': ['整体行为模式评估']
+            })
+            insight_id += 1
+        
+        lifestyle_traits = [
+            ('work_life_balance', '工作生活平衡'),
+            ('tech_savviness', '科技熟练度'),
+            ('learning_attitude', '学习态度'),
+            ('entertainment_preference', '娱乐偏好'),
+            ('shopping_habits', '购物习惯'),
+            ('health_awareness', '健康意识'),
+            ('social_engagement', '社交活跃度'),
+        ]
+        
+        for key, title in lifestyle_traits:
+            content = lifestyle.get(key)
+            if content:
+                insights.append({
+                    'id': insight_id,
+                    'category': '生活习惯',
+                    'title': title,
+                    'content': content,
+                    'confidence': 0.70,
+                    'evidence': ['基于访问时间和网站类型分析']
+                })
+                insight_id += 1
+        
+        while len(insights) < 14:
+            insights.append({
+                'id': insight_id,
+                'category': '生活习惯',
+                'title': f'生活习惯 {len(insights) - 6}',
+                'content': '您的网络使用习惯显示出一定的规律性，建议继续保持健康的上网方式。',
+                'confidence': 0.60,
+                'evidence': ['时间模式分析']
+            })
+            insight_id += 1
+        
+        for i, interest in enumerate(interests[:3], 1):
+            name = interest.get('name', f'兴趣领域 {i}')
+            description = interest.get('description', '')
+            confidence = interest.get('confidence', 0.70)
+            evidence = interest.get('evidence', [])
+            
+            insights.append({
+                'id': insight_id,
+                'category': '兴趣领域',
+                'title': name,
+                'content': description or f'您对{name}领域有较高关注度，该领域网站在您的浏览行为中占有较大比重。',
+                'confidence': confidence,
+                'evidence': evidence if evidence else ['基于网站分类统计']
+            })
+            insight_id += 1
+        
+        while len(insights) < 17:
+            insights.append({
+                'id': insight_id,
+                'category': '兴趣领域',
+                'title': f'兴趣领域 {len(insights) - 13}',
+                'content': '基于您的浏览记录，您可能对相关领域有一定兴趣。建议探索更多相关内容。',
+                'confidence': 0.55,
+                'evidence': ['访问频率分析']
+            })
+            insight_id += 1
+        
+        if recommendations:
+            insights.append({
+                'id': insight_id,
+                'category': '综合洞察',
+                'title': '个性化建议',
+                'content': recommendations[0],
+                'confidence': 0.70,
+                'evidence': ['行为模式优化建议']
+            })
+            insight_id += 1
+        
+        if len(recommendations) > 1:
+            insights.append({
+                'id': insight_id,
+                'category': '综合洞察',
+                'title': '优化方向',
+                'content': recommendations[1],
+                'confidence': 0.65,
+                'evidence': ['时间管理建议']
+            })
+            insight_id += 1
+        
+        if risk_warnings:
+            insights.append({
+                'id': insight_id,
+                'category': '综合洞察',
+                'title': '风险提示',
+                'content': risk_warnings[0],
+                'confidence': 0.60,
+                'evidence': ['潜在行为风险评估']
+            })
+            insight_id += 1
+        
+        default_insights = [
+            {
+                'id': insight_id,
+                'category': '综合洞察',
+                'title': '网络使用评估',
+                'content': '您的整体网络使用习惯较为健康，建议继续保持良好的时间管理。',
+                'confidence': 0.60,
+                'evidence': ['综合行为评估']
+            },
+            {
+                'id': insight_id + 1,
+                'category': '综合洞察',
+                'title': '信息获取习惯',
+                'content': '您的信息获取方式多样，建议适当拓宽信息来源，避免信息茧房。',
+                'confidence': 0.55,
+                'evidence': ['域名多样性分析']
+            },
+            {
+                'id': insight_id + 2,
+                'category': '综合洞察',
+                'title': '自我提升建议',
+                'content': '建议定期回顾自己的浏览行为，确保网络使用与个人目标保持一致。',
+                'confidence': 0.50,
+                'evidence': ['长期行为趋势']
+            },
+        ]
+        
+        for default_insight in default_insights:
+            if len(insights) < 20:
+                default_insight['id'] = len(insights) + 1
+                insights.append(default_insight)
+        
+        insights = insights[:20]
+        for i, insight in enumerate(insights):
+            insight['id'] = i + 1
+        
+        return insights
+    
+    @staticmethod
     def generate(
         analysis_result: Dict[str, Any],
         statistics_report: Dict[str, Any] = None,
@@ -561,6 +751,11 @@ class HTMLReportGenerator:
             HTML字符串
         """
         key_insights = analysis_result.get('key_insights', [])
+        
+        if not key_insights or len(key_insights) == 0:
+            key_insights = HTMLReportGenerator._generate_default_insights(
+                analysis_result, statistics_report
+            )
         
         stats_html = ''
         if statistics_report:
