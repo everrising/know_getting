@@ -1,0 +1,106 @@
+import os
+import json
+import re
+
+def extract_keywords_simple(text):
+    words = re.findall(r'[\u4e00-\u9fa5a-zA-Z0-9]+', text)
+    stop_words = set([
+        '的', '了', '是', '我', '你', '他', '她', '它', '们', '这', '那',
+        '有', '在', '不', '很', '太', '真', '啊', '吗', '呢', '吧',
+        '怎么', '如何', '什么', '为什么', '请问', '想', '要', '会',
+        '能', '可以', '需要', '想要', '希望', '请', '帮', '助', '给',
+        '对', '于', '和', '与', '或', '者', '也', '还', '又', '再',
+        '就', '才', '只', '都', '被', '把', '让', '给', '向', '从',
+        '到', '在', '于', '为', '以', '及', '等', '哪', '些', '个',
+        '种', '类', '型', '方', '法', '技', '巧', '知', '识', '问',
+        '题', '疑', '问', '困', '难', '不', '懂', '不', '会', '学',
+        '习', '理', '解', '掌', '握', '运', '用', '应', '用', '实',
+        '践', '练', '习', '巩', '固', '提', '高', '进', '步', '发',
+        '展', '进', '阶', '入', '门', '基', '础', '初', '级', '中',
+        '级', '高', '级', '专', '业', '深', '入', '全', '面', '系',
+        '统', '完', '整', '详', '细', '具', '体', '大', '概', '大',
+        '致', '基', '本', '核', '心', '重', '点', '难', '点', '重',
+        '要', '关', '键', '主', '要', '部', '分', '内', '容', '章',
+        '节', '单', '元', '模', '块', '功', '能', '特', '点', '特',
+        '性', '属', '性', '特', '征', '属', '性', '概', '念', '定',
+        '义', '原', '理', '机', '制', '流', '程', '步', '骤', '过',
+        '程', '方', '式', '模', '式', '结', '构', '组', '成', '部',
+        '件', '元', '素', '组', '件', '模', '型', '算', '法', '逻',
+        '辑', '语', '法', '语', '义', '语', '句', '代', '码', '程',
+        '序', '软', '件', '硬', '件', '系', '统', '平', '台', '框',
+        '架', '库', '工', '具', '软', '件', '应', '用', '程', '序',
+        '项', '目', '案', '例', '实', '例', '示', '例', '范', '例',
+        '教', '程', '指', '南', '手', '册', '教', '材', '书', '籍',
+        '资', '料', '文', '档', '文', '献', '参', '考', '资', '源'
+    ])
+    
+    keywords = []
+    for word in words:
+        if len(word) > 1 and word not in stop_words:
+            keywords.append(word)
+    
+    if not keywords:
+        keywords = [w for w in words if len(w) >= 1]
+    
+    return keywords[:10]
+
+def analyze_question(user_question):
+    api_key = os.getenv('OPENAI_API_KEY')
+    base_url = os.getenv('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+    
+    if not api_key:
+        return {
+            'keywords': extract_keywords_simple(user_question),
+            'explanation': '由于未配置大模型API，使用简单关键词提取。请配置.env文件中的OPENAI_API_KEY以获得更智能的分析。',
+            'book_types': ['相关教程', '入门指南']
+        }
+    
+    try:
+        from openai import OpenAI
+        client = OpenAI(api_key=api_key, base_url=base_url)
+        
+        prompt = f"""请分析以下用户的问题，帮助推荐相关的学习书籍或资料。
+
+用户问题：{user_question}
+
+请以JSON格式返回以下信息：
+1. keywords: 从问题中提取的核心关键词（用于搜索书籍）
+2. explanation: 对用户问题的简要分析，说明用户可能需要什么类型的书籍
+3. book_types: 推荐的书籍类型列表
+
+请直接返回JSON格式，不要有其他文字：
+{{
+    "keywords": ["Python", "编程", "入门"],
+    "explanation": "用户对Python编程入门感兴趣",
+    "book_types": ["入门教程", "实践指南"]
+}}
+"""
+
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": "你是一个专业的教育顾问。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7
+        )
+        
+        result = response.choices[0].message.content
+        
+        try:
+            parsed = json.loads(result)
+            return parsed
+        except json.JSONDecodeError:
+            return {
+                'keywords': extract_keywords_simple(user_question),
+                'explanation': '大模型分析完成，正在为您推荐相关书籍。',
+                'book_types': ['相关教程', '入门指南']
+            }
+            
+    except Exception as e:
+        print(f"LLM服务错误: {e}")
+        return {
+            'keywords': extract_keywords_simple(user_question),
+            'explanation': '大模型服务暂时不可用，使用简单关键词提取。',
+            'book_types': ['相关教程', '入门指南']
+        }

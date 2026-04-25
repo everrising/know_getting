@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识答疑书籍推荐系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        textarea::placeholder {
+            color: #999;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .analysis-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .analysis-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .keyword-tag {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            color: #667eea;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #667eea40;
+        }
+
+        .explanation {
+            color: #666;
+            line-height: 1.6;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .book-image {
+            width: 100%;
+            height: 200px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .book-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .book-image-placeholder {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .book-info {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-name {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .book-shop {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .book-price {
+            font-size: 1.3rem;
+            color: #e74c3c;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .book-price::before {
+            content: '¥';
+            font-size: 0.9rem;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .buy-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: scale(1.02);
+        }
+
+        .error-message {
+            background: #fef5f5;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: white;
+        }
+
+        .result-count {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .search-section {
+                padding: 20px;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 知识答疑书籍推荐系统</h1>
+            <p class="subtitle">输入您不懂的知识问题，AI为您智能推荐相关学习书籍</p>
+        </header>
+
+        <div class="search-section">
+            <h2 class="search-title">请输入您的问题</h2>
+            <textarea id="questionInput" placeholder="例如：我不理解Python中的面向对象编程，特别是继承和多态的概念，应该如何学习？
+
+请详细描述您不懂的知识点，AI将为您分析并推荐合适的学习书籍。"></textarea>
+            
+            <div class="button-container">
+                <button class="btn btn-primary" id="searchBtn">
+                    <span>🔍</span> 智能分析并推荐
+                </button>
+                <button class="btn btn-secondary" id="clearBtn">
+                    <span>🗑️</span> 清空
+                </button>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">AI正在分析您的问题并搜索相关书籍，请稍候...</p>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="section-header">
+                <h2>📖 推荐书籍</h2>
+                <span class="result-count" id="resultCount"></span>
+            </div>
+
+            <div class="analysis-card" id="analysisCard">
+                <h3 class="analysis-title">🤖 AI分析结果</h3>
+                <div class="keywords" id="keywordsContainer"></div>
+                <div class="explanation" id="explanationText"></div>
+            </div>
+
+            <div class="books-grid" id="booksGrid"></div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 知识答疑书籍推荐系统 | 数据来源：京东
+    </footer>
+
+    <script>
+        const questionInput = document.getElementById('questionInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const keywordsContainer = document.getElementById('keywordsContainer');
+        const explanationText = document.getElementById('explanationText');
+        const booksGrid = document.getElementById('booksGrid');
+        const resultCount = document.getElementById('resultCount');
+
+        clearBtn.addEventListener('click', () => {
+            questionInput.value = '';
+            resultsSection.classList.remove('show');
+            errorMessage.classList.remove('show');
+            questionInput.focus();
+        });
+
+        searchBtn.addEventListener('click', handleSearch);
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                handleSearch();
+            }
+        });
+
+        async function handleSearch() {
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                showError('请输入您的问题！');
+                return;
+            }
+
+            if (question.length < 5) {
+                showError('请输入更详细的问题描述（至少5个字符）');
+                return;
+            }
+
+            hideError();
+            resultsSection.classList.remove('show');
+            loading.classList.add('show');
+            searchBtn.disabled = true;
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '请求失败');
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError('发生错误：' + error.message);
+                console.error('Search error:', error);
+            } finally {
+                loading.classList.remove('show');
+                searchBtn.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        function displayResults(data) {
+            const analysis = data.analysis;
+            const books = data.books;
+
+            if (analysis.keywords && analysis.keywords.length > 0) {
+                keywordsContainer.innerHTML = analysis.keywords
+                    .map(keyword => `<span class="keyword-tag">${escapeHtml(keyword)}</span>`)
+                    .join('');
+            } else {
+                keywordsContainer.innerHTML = '<span class="keyword-tag">关键词提取</span>';
+            }
+
+            explanationText.textContent = analysis.explanation || '正在为您推荐相关书籍...';
+
+            if (books && books.length > 0) {
+                resultCount.textContent = `共找到 ${books.length} 本相关书籍`;
+                booksGrid.innerHTML = books.map(book => createBookCard(book)).join('');
+            } else {
+                resultCount.textContent = '未找到相关书籍';
+                booksGrid.innerHTML = '<p style="color: white; text-align: center; padding: 40px;">抱歉，未找到相关书籍，请尝试使用其他关键词。</p>';
+            }
+
+            resultsSection.classList.add('show');
+            
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function createBookCard(book) {
+            const imageUrl = book.image && book.image.startsWith('http') 
+                ? book.image 
+                : '';
+            
+            const imageHtml = imageUrl 
+                ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(book.name)}" onerror="this.parentElement.innerHTML='<div class=\\'book-image-placeholder\\'>暂无封面</div>'">`
+                : '<div class="book-image-placeholder">📕 暂无封面</div>';
+
+            return `
+                <div class="book-card">
+                    <div class="book-image">
+                        ${imageHtml}
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-name">${escapeHtml(book.name)}</h3>
+                        <p class="book-shop">${escapeHtml(book.shop || '京东商家')}</p>
+                        <p class="book-price">${escapeHtml(book.price || '价格待定')}</p>
+                        <a href="${escapeHtml(book.url)}" target="_blank" class="buy-btn">
+                            🛒 去京东购买
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
