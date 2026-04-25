@@ -43,9 +43,21 @@ class InterestDomain:
 
 
 @dataclass
+class KeyInsight:
+    """核心特点洞察"""
+    id: int
+    category: str
+    title: str
+    content: str
+    confidence: float
+    evidence: List[str]
+
+
+@dataclass
 class LLMAnalysisResult:
     """大模型分析结果"""
     summary: str
+    key_insights: List[KeyInsight]
     personality: PersonalityAnalysis
     lifestyle: LifestyleAnalysis
     interests: List[InterestDomain]
@@ -79,9 +91,34 @@ class LLMPrompts:
 - 给出置信度：对不确定的推断要说明可能性程度
 
 输出格式：
-请以JSON格式输出分析结果，结构如下：
+请以JSON格式输出分析结果，结构如下。重要要求：总共生成恰好20个核心特点，按重要性排序。
+
+特点分配建议：
+- 性格特征：7个特点（7个维度各1个）
+- 生活习惯：7个特点（7个维度各1个）
+- 兴趣领域：3个特点（最重要的3个兴趣）
+- 综合洞察：3个特点（从建议和风险中提炼）
+
 {
-    "summary": "整体分析摘要",
+    "summary": "整体分析摘要（1-2句话）",
+    "key_insights": [
+        {
+            "id": 1,
+            "category": "性格特征",
+            "title": "内向/外向倾向",
+            "content": "具体的特点描述，基于数据的推断",
+            "confidence": 0.85,
+            "evidence": ["证据1", "证据2"]
+        },
+        {
+            "id": 2,
+            "category": "性格特征",
+            "title": "思考/情感倾向",
+            "content": "具体的特点描述",
+            "confidence": 0.80,
+            "evidence": ["证据1"]
+        }
+    ],
     "personality": {
         "introversion_extroversion": "内向/外向倾向描述",
         "thinking_feeling": "思考/情感倾向描述",
@@ -116,7 +153,14 @@ class LLMPrompts:
         "潜在风险提示1",
         "潜在风险提示2"
     ]
-}"""
+}
+
+关键要求：
+1. key_insights 数组必须恰好包含20个条目
+2. 每个特点要有明确的标题、内容、置信度和证据
+3. 按重要性排序，最重要的特点放在前面
+4. 所有推断必须基于提供的数据，避免猜测
+5. 置信度范围0-1，基于证据充分程度判断"""
 
     @staticmethod
     def get_analysis_prompt(statistics_report: Dict[str, Any], sample_records: List[Dict] = None) -> str:
@@ -285,17 +329,35 @@ class LLMPrompts:
 - 为每个领域提供证据支持
 - 评估置信度（0-1）
 
-### 4. 个性化建议
+### 4. 核心特点提炼（最重要的部分）
+
+请从所有分析维度中提炼出**恰好20个核心特点**，按重要性排序。每个特点需要：
+
+**特点分类（共20个）：**
+1. **性格特征（7个）**：内向/外向、思考/情感、判断/知觉、开放性、尽责性、情绪稳定性、宜人性
+2. **生活习惯（7个）**：工作生活平衡、科技熟练度、学习态度、娱乐偏好、购物习惯、健康意识、社交活跃度
+3. **兴趣领域（3个）**：最重要的3个兴趣领域
+4. **综合洞察（3个）**：从建议和风险中提炼的关键洞察
+
+**每个特点的格式：**
+- id: 序号（1-20）
+- category: 分类名称
+- title: 特点标题（简短明了）
+- content: 详细描述（1-2句话）
+- confidence: 置信度（0-1）
+- evidence: 支持证据列表
+
+### 5. 个性化建议
 - 基于用户兴趣提供内容推荐方向
 - 基于行为模式提供生活建议
 - 基于时间模式提供效率建议
 
-### 5. 潜在风险提示
+### 6. 潜在风险提示
 - 过度使用某些类型网站的风险
 - 工作生活失衡的可能性
 - 信息茧房风险（内容多样性不足）
 
-请以JSON格式输出你的分析结果，确保所有字段都有合理的内容。
+请以JSON格式输出你的分析结果，确保所有字段都有合理的内容。**特别注意：key_insights数组必须恰好包含20个特点。**
 """)
         
         return "\n".join(prompt_parts)
@@ -675,8 +737,170 @@ class LLMAnalyzer:
         if not risk_warnings:
             risk_warnings.append("未发现明显的风险行为，请继续保持健康的网络使用习惯。")
         
+        key_insights = []
+        insight_id = 1
+        
+        def create_insight(category, title, content, confidence, evidence):
+            nonlocal insight_id
+            insight = KeyInsight(
+                id=insight_id,
+                category=category,
+                title=title,
+                content=content,
+                confidence=confidence,
+                evidence=evidence if isinstance(evidence, list) else [evidence]
+            )
+            key_insights.append(insight)
+            insight_id += 1
+        
+        top_domains_list = domain_analysis.get('top_by_visits', [])[:3]
+        domain_evidence = [f"频繁访问 {d.get('domain', '未知')}" for d in top_domains_list] if top_domains_list else ["基于浏览行为分析"]
+        
+        create_insight(
+            "性格特征", "内向/外向倾向",
+            personality.introversion_extroversion,
+            0.85 if has_social else 0.75,
+            ["社交网站访问频率" if has_social else "社交网站访问较少"] + domain_evidence[:1]
+        )
+        
+        create_insight(
+            "性格特征", "思考/情感倾向",
+            personality.thinking_feeling,
+            0.80 if has_tech or has_edu else 0.65,
+            ["技术/学习类网站访问" if has_tech or has_edu else "内容偏好相对均衡"]
+        )
+        
+        create_insight(
+            "性格特征", "判断/知觉倾向",
+            personality.judging_perceiving,
+            0.75 if work_percentage > 50 else 0.70,
+            [f"工作时间访问占比 {work_percentage}%"]
+        )
+        
+        create_insight(
+            "性格特征", "开放性",
+            personality.openness,
+            0.80 if total_domains > 50 or has_news else 0.65,
+            [f"访问域名数: {total_domains} 个"]
+        )
+        
+        create_insight(
+            "性格特征", "尽责性",
+            personality.conscientiousness,
+            0.85 if has_edu or has_tech else 0.60,
+            ["教育/技术类网站访问情况" if has_edu or has_tech else "休闲娱乐类内容为主"]
+        )
+        
+        create_insight(
+            "性格特征", "情绪稳定性",
+            personality.emotional_stability,
+            0.70,
+            ["浏览模式相对稳定"]
+        )
+        
+        create_insight(
+            "性格特征", "宜人性",
+            personality.agreeableness,
+            0.75 if has_social else 0.65,
+            ["社交平台活跃度" if has_social else "社交网络使用较少"]
+        )
+        
+        create_insight(
+            "生活习惯", "工作生活平衡",
+            lifestyle.work_life_balance,
+            0.80,
+            [f"工作时间访问占比 {work_percentage}%"]
+        )
+        
+        create_insight(
+            "生活习惯", "科技熟练度",
+            lifestyle.tech_savviness,
+            0.85 if has_tech else 0.60,
+            ["技术开发类网站访问频率" if has_tech else "技术网站访问较少"]
+        )
+        
+        create_insight(
+            "生活习惯", "学习态度",
+            lifestyle.learning_attitude,
+            0.80 if has_edu or has_tech else 0.55,
+            ["教育学习类网站访问情况" if has_edu or has_tech else "教育类网站访问较少"]
+        )
+        
+        create_insight(
+            "生活习惯", "娱乐偏好",
+            lifestyle.entertainment_preference,
+            0.75,
+            ["视频/游戏类网站访问模式"]
+        )
+        
+        create_insight(
+            "生活习惯", "购物习惯",
+            lifestyle.shopping_habits,
+            0.70 if has_shopping else 0.55,
+            ["电商网站访问频率" if has_shopping else "电商网站访问较少"]
+        )
+        
+        create_insight(
+            "生活习惯", "健康意识",
+            lifestyle.health_awareness,
+            0.75 if has_health else 0.50,
+            ["医疗健康类网站关注情况" if has_health else "健康类网站关注较少"]
+        )
+        
+        create_insight(
+            "生活习惯", "社交活跃度",
+            lifestyle.social_engagement,
+            0.80 if has_social else 0.55,
+            ["社交平台活跃度" if has_social else "社交网络使用较少"]
+        )
+        
+        for i, interest in enumerate(interest_domains[:3], 1):
+            create_insight(
+                "兴趣领域", f"主要兴趣领域 {i}",
+                interest.description,
+                interest.confidence,
+                interest.evidence
+            )
+        
+        if recommendations:
+            create_insight(
+                "综合洞察", "个性化建议",
+                recommendations[0],
+                0.75,
+                ["基于行为模式分析"]
+            )
+        
+        if len(recommendations) > 1:
+            create_insight(
+                "综合洞察", "优化方向",
+                recommendations[1],
+                0.70,
+                ["基于时间模式分析"]
+            )
+        
+        if risk_warnings:
+            create_insight(
+                "综合洞察", "风险提示",
+                risk_warnings[0],
+                0.65,
+                ["基于统计数据评估"]
+            )
+        
+        while len(key_insights) < 20:
+            create_insight(
+                "综合洞察", f"补充洞察 {len(key_insights) - 17}",
+                "您的浏览行为显示出较为规律的上网习惯，建议继续保持良好的网络使用方式。",
+                0.60,
+                ["整体行为模式分析"]
+            )
+        
+        key_insights = key_insights[:20]
+        for i, insight in enumerate(key_insights):
+            insight.id = i + 1
+        
         return LLMAnalysisResult(
             summary=summary_text,
+            key_insights=key_insights,
             personality=personality,
             lifestyle=lifestyle,
             interests=interest_domains,
@@ -747,6 +971,7 @@ class LLMAnalyzer:
             personality_data = result_dict.get('personality', {})
             lifestyle_data = result_dict.get('lifestyle', {})
             interests_data = result_dict.get('interests', [])
+            key_insights_data = result_dict.get('key_insights', [])
             
             interests = []
             for interest in interests_data:
@@ -757,8 +982,30 @@ class LLMAnalyzer:
                     description=interest.get('description', '')
                 ))
             
+            key_insights = []
+            for insight in key_insights_data:
+                key_insights.append(KeyInsight(
+                    id=insight.get('id', len(key_insights) + 1),
+                    category=insight.get('category', '未分类'),
+                    title=insight.get('title', '未命名'),
+                    content=insight.get('content', ''),
+                    confidence=insight.get('confidence', 0.5),
+                    evidence=insight.get('evidence', [])
+                ))
+            
+            if not key_insights:
+                key_insights = [KeyInsight(
+                    id=i+1,
+                    category="综合洞察",
+                    title=f"洞察 {i+1}",
+                    content="分析结果中未包含详细特点",
+                    confidence=0.5,
+                    evidence=[]
+                ) for i in range(20)]
+            
             return LLMAnalysisResult(
                 summary=result_dict.get('summary', ''),
+                key_insights=key_insights,
                 personality=PersonalityAnalysis(**personality_data),
                 lifestyle=LifestyleAnalysis(**lifestyle_data),
                 interests=interests,
@@ -793,6 +1040,7 @@ def result_to_dict(result: LLMAnalysisResult) -> Dict[str, Any]:
     """
     return {
         'summary': result.summary,
+        'key_insights': [asdict(insight) for insight in result.key_insights],
         'personality': asdict(result.personality),
         'lifestyle': asdict(result.lifestyle),
         'interests': [asdict(interest) for interest in result.interests],

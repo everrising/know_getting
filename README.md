@@ -527,7 +527,7 @@ source ~/.bashrc
 | `DEFAULT_LLM_PROVIDER` | "openai" | 默认使用的API提供商 |
 | `USE_MOCK_MODE` | True | 是否使用模拟模式（不调用实际API） |
 | `OUTPUT_DIR` | "./output" | 输出目录 |
-| `OUTPUT_FORMAT` | "json" | 输出格式（json/txt/all） |
+| `OUTPUT_FORMAT` | "json" | 输出格式（json/txt/html/all） |
 
 ### 命令行参数说明
 
@@ -543,7 +543,7 @@ source ~/.bashrc
 | `--temperature` | `-t` | 0.7 | 温度参数（0-2），越低越确定，越高越随机 |
 | `--max-tokens` | - | 4000 | 最大输出token数 |
 | `--output` | `-o` | "./output" | 输出目录 |
-| `--format` | `-f` | "json" | 输出格式：json, txt, all |
+| `--format` | `-f` | "json" | 输出格式：json, txt, html, all |
 | `--no-save` | - | False | 不保存结果到文件 |
 | `--verbose` | `-v` | False | 显示详细输出 |
 | `--list-providers` | - | - | 列出所有支持的API提供商并退出 |
@@ -551,6 +551,54 @@ source ~/.bashrc
 ---
 
 ## 📁 输出格式
+
+### 20个核心特点（Key Insights）
+
+系统会从所有分析维度中提炼出**恰好20个核心特点**，按重要性排序。每个特点包含：
+
+- **id**: 序号（1-20）
+- **category**: 分类（性格特征/生活习惯/兴趣领域/综合洞察）
+- **title**: 特点标题
+- **content**: 详细描述
+- **confidence**: 置信度（0-1）
+- **evidence**: 支持证据列表
+
+**特点分配**：
+| 分类 | 数量 | 说明 |
+|------|------|------|
+| 性格特征 | 7个 | 内向/外向、思考/情感、判断/知觉、开放性、尽责性、情绪稳定性、宜人性 |
+| 生活习惯 | 7个 | 工作生活平衡、科技熟练度、学习态度、娱乐偏好、购物习惯、健康意识、社交活跃度 |
+| 兴趣领域 | 3个 | 最重要的3个兴趣领域 |
+| 综合洞察 | 3个 | 从建议和风险中提炼的关键洞察 |
+
+### HTML可视化报告（推荐）
+
+使用 `--format html` 或 `--format all` 可以生成精美的可视化网页报告。
+
+**特性**：
+- 🎨 现代化UI设计，支持深色渐变主题
+- 📋 顶部跳转索引，点击可快速跳转到对应特点
+- 🔄 平滑滚动和动画效果
+- 📊 统计数据卡片展示
+- 📱 响应式设计，支持移动端
+- ⬆️ 返回顶部按钮
+
+**使用方式**：
+```bash
+# 仅生成HTML报告
+python main.py --format html
+
+# 生成所有格式（json + txt + html）
+python main.py --format all
+
+# 指定输出目录
+python main.py --format html --output ./my_reports
+```
+
+**查看报告**：
+生成的HTML文件可以直接用浏览器打开：
+- Windows: 双击 `.html` 文件
+- macOS/Linux: `open analysis_xxx.html` 或用浏览器打开
 
 ### JSON格式
 
@@ -574,6 +622,16 @@ source ~/.bashrc
   },
   "llm_analysis": {
     "summary": "...",
+    "key_insights": [
+      {
+        "id": 1,
+        "category": "性格特征",
+        "title": "内向/外向倾向",
+        "content": "...",
+        "confidence": 0.85,
+        "evidence": ["..."]
+      }
+    ],
     "personality": {...},
     "lifestyle": {...},
     "interests": [...],
@@ -775,6 +833,29 @@ python main.py --use-api --provider custom \
 ---
 
 ## 📝 更新日志
+
+### v1.2.0 (2026-04-25)
+
+- ✨ **新增功能**：HTML可视化报告生成
+- ✅ 支持 `--format html` 参数生成精美的网页报告
+- ✅ 顶部跳转索引，点击可快速跳转到对应特点
+- ✅ 现代化UI设计，支持深色渐变主题
+- ✅ 统计数据卡片展示
+- ✅ 响应式设计，支持移动端
+- ✅ 返回顶部按钮
+- ✅ 平滑滚动和动画效果
+
+- ✨ **新增功能**：20个核心特点限制
+- ✅ 大模型提示词更新，要求恰好生成20个核心特点
+- ✅ 新增 `KeyInsight` 数据类，包含分类、标题、内容、置信度、证据
+- ✅ 特点分类：性格特征(7个) + 生活习惯(7个) + 兴趣领域(3个) + 综合洞察(3个)
+- ✅ 所有特点按重要性排序展示
+
+- ✅ 更新 `LLMAnalysisResult` 数据类，新增 `key_insights` 字段
+- ✅ 更新 `result_to_dict` 函数，支持 `key_insights` 序列化
+- ✅ 更新模拟分析函数，自动生成20个核心特点
+- ✅ 更新API调用解析逻辑，支持解析 `key_insights`
+- 📝 全面更新README文档
 
 ### v1.1.0 (2026-04-25)
 

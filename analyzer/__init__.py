@@ -12,6 +12,7 @@ from .llm_client import (
     get_available_providers,
     parse_provider_from_model
 )
+from .html_generator import HTMLReportGenerator, generate_html_report
 
 __all__ = [
     'StatisticsAnalyzer',
@@ -21,5 +22,7 @@ __all__ = [
     'LLMConfig',
     'LLMProvider',
     'get_available_providers',
-    'parse_provider_from_model'
+    'parse_provider_from_model',
+    'HTMLReportGenerator',
+    'generate_html_report'
 ]

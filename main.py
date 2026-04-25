@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import Config
 from browser_history import BrowserHistoryManager
-from analyzer import StatisticsAnalyzer, LLMAnalyzer
+from analyzer import StatisticsAnalyzer, LLMAnalyzer, HTMLReportGenerator
 from analyzer.llm_analyzer import result_to_dict
 from analyzer.llm_client import get_available_providers
 
@@ -166,7 +166,7 @@ def parse_arguments():
     parser.add_argument(
         '--format', '-f',
         type=str,
-        choices=['json', 'txt', 'all'],
+        choices=['json', 'txt', 'html', 'all'],
         default=Config.OUTPUT_FORMAT,
         help=f'输出格式 (默认: {Config.OUTPUT_FORMAT})'
     )
@@ -556,6 +556,23 @@ def main():
                 print(f"✓ 文本报告已保存: {txt_path}")
             except Exception as e:
                 print(f"❌ 保存文本报告失败: {e}")
+        
+        if args.format in ['html', 'all']:
+            html_path = os.path.join(Config.OUTPUT_DIR, f'analysis_{timestamp}.html')
+            try:
+                if llm_result:
+                    analysis_dict = result_to_dict(llm_result)
+                    HTMLReportGenerator.save(
+                        file_path=html_path,
+                        analysis_result=analysis_dict,
+                        statistics_report=statistics_report
+                    )
+                    print(f"✓ HTML报告已保存: {html_path}")
+                    print(f"  提示: 可以直接用浏览器打开此文件查看可视化报告")
+                else:
+                    print("⚠ 大模型分析结果为空，跳过HTML报告生成")
+            except Exception as e:
+                print(f"❌ 保存HTML报告失败: {e}")
     
     print()
     print("=" * 60)
